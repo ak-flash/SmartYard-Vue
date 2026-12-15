@@ -247,6 +247,10 @@ onMounted(async () => {
 .auth {
   max-width: 460px;
   margin: 0 auto;
+
+  @media (max-width: 480px) {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .card {

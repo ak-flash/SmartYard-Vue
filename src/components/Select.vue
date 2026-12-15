@@ -37,6 +37,12 @@ const closeDropdown = () => {
   searchQuery.value = "";
 };
 
+// На Android v-model ждёт compositionend (предиктивный ввод),
+// поэтому читаем значение сразу из события input
+const onSearchInput = (event: Event) => {
+  searchQuery.value = (event.target as HTMLInputElement).value;
+};
+
 const toggleDropdown = async () => {
   dropdownOpen.value = !dropdownOpen.value;
   if (dropdownOpen.value && props.searchable) {
@@ -80,8 +86,10 @@ const selectOption = (option?: T) => {
         <input
           v-if="searchable"
           ref="searchInput"
-          v-model="searchQuery"
-          type="text"
+          :value="searchQuery"
+          @input="onSearchInput"
+          type="search"
+          enterkeyhint="search"
           class="search"
           :placeholder="$t('select.search')"
         />
