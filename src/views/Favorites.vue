@@ -63,11 +63,21 @@ const isEmpty = computed(() => !cameras.value.length && !doors.value.length);
   text-align: center;
   font-size: 20px;
   opacity: 0.7;
+
+  @media (max-width: 480px) {
+    padding: 24px 12px;
+    font-size: 16px;
+  }
 }
 
 .favorites__title {
   font-size: 20px;
   padding: 16px 0 8px;
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+    padding: 8px 0 4px;
+  }
 }
 
 .favorites__doors {
@@ -82,6 +92,13 @@ const isEmpty = computed(() => !cameras.value.length && !doors.value.length);
 
   @media (max-width: 480px) {
     grid-template-columns: repeat(1, 1fr);
+    padding: 8px 8px $size;
+  }
+}
+
+.favorites__cameras {
+  @media (max-width: 480px) {
+    padding: 0 8px;
   }
 }
 

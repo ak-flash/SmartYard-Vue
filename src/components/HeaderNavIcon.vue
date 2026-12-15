@@ -10,7 +10,7 @@ const isMenuOpen: Ref<boolean> = inject("isMenuOpen") || ref(false);
     <svg
       class="toggle-svg"
       :class="{ active: isMenuOpen }"
-      viewbox="0 0 60 40"
+      viewBox="0 0 60 40"
     >
       <g
         stroke="#fff"
@@ -38,6 +38,10 @@ const isMenuOpen: Ref<boolean> = inject("isMenuOpen") || ref(false);
 .toggle-svg {
   width: 60px;
   height: 40px;
+  @media (max-width: 480px) {
+    width: 36px;
+    height: 24px;
+  }
   &.active {
     #top-line {
       animation: down-rotate 0.6s ease-out both;

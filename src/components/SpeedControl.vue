@@ -12,10 +12,10 @@ import Select from "@/components/Select.vue";
 import { watch } from "vue";
 
 const options = [
-  { id: 1, name: "1" },
-  { id: 1.5, name: "1.5" },
-  { id: 2, name: "2" },
-  { id: 10, name: "10" },
+  { id: 1, name: "1x" },
+  { id: 1.5, name: "1.5x" },
+  { id: 2, name: "2x" },
+  { id: 10, name: "10x" },
 ];
 const speed = ref<Option>(options[0]);
 
@@ -49,6 +49,18 @@ watch(speed, () => {
   z-index: 3;
   &:hover {
     opacity: 1;
+  }
+
+  @media (max-width: 480px) {
+    top: 8px;
+    right: 8px;
+    width: 40px;
+
+    :deep(.select-box) {
+      padding: 4px 6px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
   }
 }
 </style>

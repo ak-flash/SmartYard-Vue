@@ -55,6 +55,10 @@ const activeTab = ref(0);
   border-radius: 0 12px 12px 12px;
   padding: 20px;
   margin-top: -1px;
+
+  @media (max-width: 480px) {
+    padding: 10px;
+  }
 }
 
 .fade-enter-active,

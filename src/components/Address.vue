@@ -38,6 +38,7 @@ const {building} = defineProps<{ building: Building }>();
 
   @media (max-width: 480px) {
     grid-template-columns: repeat(1, 1fr);
+    padding: $size 8px;
   }
 }
 

@@ -65,6 +65,7 @@
     "other": "Application settings",
     "language": "Language",
     "theme": "Theme",
+    "start_page": "Start page",
     "cols": "Number of columns",
     "logout": "Logout",
     "watchmanMode": "Watchman mode",

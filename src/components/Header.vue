@@ -15,6 +15,7 @@ const {currentRoute, getRoutes, back} = useRouter();
 const routes = getRoutes();
 const {config} = useConfigStore();
 const alwaysMenu = computed(() => config["alwaysMenu"]);
+const appName = import.meta.env.VITE_APP_NAME || "SmartYard-WEB";
 const cssVars = computed(() => `
 --header-size:${alwaysMenu.value ? 24 : 32}px;
 --header-padding: ${alwaysMenu.value ? 12 : 24}px;
@@ -46,10 +47,10 @@ watch(currentRoute, () => {
     <div class="container">
       <div class="header__grid">
         <Transition name="fade">
-          <GoBack v-if="isFirst" @click="back"/>
+          <GoBack v-if="isFirst" class="header__back" @click="back"/>
         </Transition>
         <div class="header__label">
-          SmartYard-WEB
+          {{ appName }}
           {{ currentRoute && getRouteName(currentRoute) }}
         </div>
         <div v-if="!alwaysMenu" class="nav">
@@ -88,6 +89,10 @@ header {
   grid-template-areas: ". label menu";
   grid-template-columns: 1fr 3fr 1fr;
   align-items: center;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 0 1fr auto;
+  }
 }
 
 .header__label {
@@ -98,7 +103,15 @@ header {
   text-align: center;
   padding: var(--header-padding) 0;
   @media (max-width: 480px) {
-    font-size: 24px;
+    font-size: 18px;
+    padding: 12px 0;
+    white-space: nowrap;
+  }
+}
+
+.header__back {
+  @media (max-width: 480px) {
+    display: none;
   }
 }
 
@@ -121,6 +134,8 @@ header {
     @media (max-width: 480px) {
       flex-direction: column;
       align-items: center;
+      gap: 12px;
+      padding: 12px;
     }
   }
 
@@ -129,6 +144,10 @@ header {
     font-size: 24px;
     text-decoration: none;
     transition: 0.5s ease-out;
+
+    @media (max-width: 480px) {
+      font-size: 18px;
+    }
 
     &:hover {
       transform: translateY(-6px);

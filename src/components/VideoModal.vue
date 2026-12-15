@@ -169,6 +169,15 @@ onUnmounted(() => {
           @pause="playPause"
       />
       <SpeedControl v-if="videoElement" :videoElement="videoElement"/>
+      <button
+          class="archive-toggle"
+          :class="{ open: isOpenInfo }"
+          :title="currentCamera.name"
+          @click="isOpenInfo = !isOpenInfo"
+      >
+        <ArrowIcon/>
+        <span>архив</span>
+      </button>
       <div class="info" :class="{ open: isOpenInfo }">
         <button class="toggle-info" @click="isOpenInfo = !isOpenInfo">
           <ArrowIcon/>
@@ -262,7 +271,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.75);
   color: #ffffff;
   font-size: 20px;
   pointer-events: none;
@@ -344,6 +353,10 @@ onUnmounted(() => {
   }
 }
 
+.archive-toggle {
+  display: none;
+}
+
 .toggle-info {
   background-color: var(--color-background);
   border: 0;
@@ -392,6 +405,85 @@ onUnmounted(() => {
   &__label {
     font-size: 20px;
     margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .video-container {
+    border-radius: 12px;
+  }
+
+  .video-index {
+    top: 8px;
+    left: 8px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .video-close {
+    display: none;
+  }
+
+  .video-nav {
+    width: 32px;
+    height: 32px;
+
+    &--prev {
+      left: 8px;
+    }
+
+    &--next {
+      right: 8px;
+    }
+  }
+
+  .toggle-info {
+    padding: 8px;
+    display: none;
+  }
+
+  .archive-toggle {
+    display: flex;
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 20;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+
+    :deep(svg) {
+      display: block;
+      width: 6px;
+      height: 10px;
+    }
+
+    :deep(path) {
+      fill: #ffffff;
+    }
+
+    &.open {
+      background: rgba(41, 139, 255, 0.85);
+    }
+  }
+
+  .info {
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 8px;
+
+    &__label {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
   }
 }
 </style>

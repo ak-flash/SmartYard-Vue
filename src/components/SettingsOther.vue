@@ -15,6 +15,7 @@ const {config, updateConfig} = configStore;
 const watchmanMode = ref(config.watchmanMode);
 const columnsOptions = [1, 2, 3, 4];
 const themeOptions = ["auto", "light", "dark"];
+const startPageOptions = ["AddressesList", "CityCameras", "Favorites", "Chat"];
 
 const localeToOption = (locale: string): { id: string; name: string } => ({
   id: locale,
@@ -26,11 +27,19 @@ const themeToOption = (theme: string) => ({
   name: t(`themes.${theme}`),
 });
 
+const startPageToOption = (routeName: string) => ({
+  id: routeName,
+  name: t(`routes.${routeName}`),
+});
+
 const updateColumnCount = (option: { id: number; name: string }) => {
   updateConfig({columnsCount: option.id});
 };
 const updateTheme = (option: { id: number; name: string }) => {
   updateConfig({theme: option.id});
+};
+const updateStartPage = (option: { id: string; name: string }) => {
+  updateConfig({startPage: option.id});
 };
 
 const columnsCount = computed(() => {
@@ -77,6 +86,14 @@ const localeHandler = (option: { id: string; name: string }) => {
           "
             :modelValue="themeToOption(configStore.config['theme'])"
             @update:modelValue="updateTheme"
+        />
+      </div>
+      <div class="flex">
+        <div>{{ $t('settings.start_page') }}</div>
+        <Select
+            :options="startPageOptions.map(startPageToOption)"
+            :modelValue="startPageToOption(config.startPage || 'AddressesList')"
+            @update:modelValue="updateStartPage"
         />
       </div>
       <Switch

@@ -60,6 +60,11 @@ const handlerOpen = () => {
   border-radius: 12px;
   padding: 24px;
 
+  @media (max-width: 480px) {
+    padding: 12px;
+    row-gap: 12px;
+  }
+
   &__icon {
     grid-area: icon;
   }
@@ -68,6 +73,10 @@ const handlerOpen = () => {
     grid-area: label;
     font-size: 18px;
     text-align: left;
+
+    @media (max-width: 480px) {
+      font-size: 15px;
+    }
   }
 
   &__open {

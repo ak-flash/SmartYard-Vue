@@ -22,6 +22,7 @@ vi.mock('@/store/config', () => ({
             alwaysMenu: false,
             columnsCount: 2,
             theme: 'light',
+            startPage: 'AddressesList',
         },
         updateConfig: vi.fn(),
     }))
@@ -45,7 +46,7 @@ describe('SettingsOther', () => {
 
     it('renders correctly', () => {
         expect(wrapper.find('h2').text()).toBe('Translated settings.other');
-        expect(wrapper.findAllComponents({name: 'Select'})).toHaveLength(3);
+        expect(wrapper.findAllComponents({name: 'Select'})).toHaveLength(4);
         expect(wrapper.findAllComponents({name: 'Switch'})).toHaveLength(2);
         expect(wrapper.findComponent({name: 'Button'}).exists()).toBe(true);
     });
@@ -64,6 +65,13 @@ describe('SettingsOther', () => {
         expect(wrapper.vm.updateConfig).toHaveBeenCalledWith({theme: 'dark'});
     });
 
+    it('updates start page correctly', async () => {
+        const selectStartPage = wrapper.findAllComponents({name: 'Select'})[2];
+        await selectStartPage.vm.$emit('update:modelValue', {id: 'Favorites', name: 'Favorites'});
+
+        expect(wrapper.vm.updateConfig).toHaveBeenCalledWith({startPage: 'Favorites'});
+    });
+
     it('updates watchman mode correctly', async () => {
         const switchWatchmanMode = wrapper.findAllComponents({name: 'Switch'})[0];
         await switchWatchmanMode.vm.$emit('update:modelValue', true);
@@ -79,7 +87,7 @@ describe('SettingsOther', () => {
     });
 
     it('updates column count correctly', async () => {
-        const selectColumnsCount = wrapper.findAllComponents({name: 'Select'})[2];
+        const selectColumnsCount = wrapper.findAllComponents({name: 'Select'})[3];
         await selectColumnsCount.vm.$emit('update:modelValue', {id: 3, name: '3'});
 
         expect(wrapper.vm.updateConfig).toHaveBeenCalledWith({columnsCount: 3});

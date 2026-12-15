@@ -71,6 +71,10 @@ a {
   @media (max-width: 1024px) {
     width: 90%;
   }
+  @media (max-width: 480px) {
+    width: 100%;
+    padding: 12px 8px;
+  }
 }
 
 .global-error {
@@ -78,6 +82,11 @@ a {
   font-size: 36px;
   margin: 24px 0;
   text-transform: uppercase;
+
+  @media (max-width: 480px) {
+    font-size: 22px;
+    margin: 12px 0;
+  }
 }
 
 .fade-enter-active,

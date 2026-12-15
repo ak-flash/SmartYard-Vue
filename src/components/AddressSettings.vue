@@ -43,6 +43,11 @@ const clientsWithTitles = computed(() =>
 .label {
   font-size: 24px;
   margin: 24px 0;
+
+  @media (max-width: 480px) {
+    font-size: 18px;
+    margin: 12px 0;
+  }
 }
 
 .container {

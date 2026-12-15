@@ -55,6 +55,10 @@ const settingsOpen = () => {
   justify-content: space-between;
   padding: $size * 2;
   cursor: pointer;
+
+  @media (max-width: 480px) {
+    padding: $size;
+  }
 }
 
 .address--open .address__header {
@@ -63,6 +67,10 @@ const settingsOpen = () => {
 
 .address__label {
   font-size: $size * 2;
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
 }
 
 .address__buttons {

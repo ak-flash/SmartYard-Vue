@@ -1,6 +1,7 @@
 import {RouteRecordRaw, createRouter, createWebHistory} from "vue-router";
 import Auth from "@/views/Auth.vue";
 import {useUserStore} from "@/store/user";
+import {useConfigStore} from "@/store/config";
 import {watch} from "vue";
 
 const BASE_PATH = import.meta.env.VITE_BASE_PATH || '/';
@@ -12,8 +13,9 @@ export const routes: RouteRecordRaw[] = [
         component: Auth,
         beforeEnter: (() => {
             const userStore = useUserStore();
+            const configStore = useConfigStore();
             if (userStore.isAuth)
-                return {name: "AddressesList"};
+                return {name: configStore.config.startPage || "AddressesList"};
         })
     },
     {
