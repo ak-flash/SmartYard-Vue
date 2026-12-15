@@ -4,7 +4,8 @@ type Variant = 'primary' | 'success' | 'error'
 const props = defineProps<{
   variant: Variant,
   bordered?: boolean,
-  disabled?: boolean
+  disabled?: boolean,
+  type?: 'button' | 'submit'
 }>()
 
 const emit = defineEmits<{
@@ -15,6 +16,7 @@ const emit = defineEmits<{
 
 <template>
   <button class="button" :class="{ 'button-bordered': bordered, [`button-${props.variant}`]: variant }"
+          :type="props.type ?? 'submit'"
           :disabled="props.disabled"
           @click="emit('click')"
   >
@@ -28,27 +30,33 @@ const emit = defineEmits<{
   border: solid 1px $color;
   border-radius: 12px;
   font-size: 18px;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 1px;
   text-align: center;
-  padding: 6px 24px;
+  padding: 10px 24px;
   cursor: pointer;
-  transition: .5s ease-out;
-
-  &:disabled {
-    background-color: #F3F4FA;
-    border-color: #F3F4FA;
-    cursor: not-allowed;
-  }
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
 
   &:not(.button-bordered) {
     color: #ffffff;
   }
 
-  &:hover {
+  &:disabled {
+    background-color: #F3F4FA;
+    border-color: #F3F4FA;
+    color: #6d7a8a;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba($color, .4);
+  }
+
+  &:hover:not(:disabled) {
     box-shadow: 0 0 6px 0 $color;
   }
-  &:active {
+  &:active:not(:disabled) {
     box-shadow: 0 0 6px 3px $color;
   }
 }
@@ -71,5 +79,10 @@ const emit = defineEmits<{
   }
 
 }
-</style>
 
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+</style>

@@ -22,7 +22,7 @@ const {cameras} = useCameras({houseId, overview: overview});
 <template>
   <template v-if="!invalidHouseId">
 
-    <CamerasList :cameras="cameras"/>
+    <CamerasList :cameras="cameras" navigable/>
     <Map :cameras="cameras"/>
 
   </template>

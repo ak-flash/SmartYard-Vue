@@ -3,6 +3,7 @@
 import Modal from "@/components/Modal.vue";
 import {computed} from "vue";
 import {usePushStore} from "@/store/push.ts";
+import {useProvidersStore} from "@/store/providers.ts";
 import openDoor from "@/lib/openDoor.ts";
 import Button from "@/components/Button.vue";
 
@@ -26,11 +27,10 @@ interface Call {
 }
 
 const push = usePushStore()
-
-const SERVER_URL = import.meta.env.VITE_SERVER_URL
+const providersStore = useProvidersStore()
 
 const call = computed(() => push.call ? {...{}, ...push.call.data} as Call : undefined)
-const image = computed(() => call.value ? `${SERVER_URL}/call/live/${call.value.hash}` : undefined)
+const image = computed(() => call.value ? `${providersStore.baseUrl}/call/live/${call.value.hash}` : undefined)
 </script>
 
 <template>

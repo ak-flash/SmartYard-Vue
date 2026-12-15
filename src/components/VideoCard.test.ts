@@ -5,6 +5,7 @@ import VideoModal from '@/components/VideoModal.vue';
 import {mockCameras} from "@/mocks/Cameras.ts";
 import {useElementVisibility} from "@vueuse/core";
 import {ref} from "vue";
+import {defaultGlobal} from "@/mocks/__mockedGlobal.ts";
 
 const {createPlayer} = vi.hoisted(() => ({
     createPlayer: vi.fn().mockReturnValue({
@@ -34,6 +35,15 @@ vi.mock('@vueuse/core', () => ({
 
 vi.mock('@/components/VideoModal.vue')
 
+vi.mock('@/store/favorites', () => ({
+    useFavoritesStore: () => ({
+        isFavorite: vi.fn(() => false),
+        toggle: vi.fn(),
+        isFavoriteDoor: vi.fn(() => false),
+        toggleDoor: vi.fn(),
+    }),
+}))
+
 const camera = mockCameras[0]
 
 describe('VideoCard', () => {
@@ -49,6 +59,7 @@ describe('VideoCard', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         expect(wrapper.find('.video').exists()).toBe(true);
@@ -61,6 +72,7 @@ describe('VideoCard', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         const previewElement = wrapper.find('.video__preview');
@@ -74,6 +86,7 @@ describe('VideoCard', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         const previewElement = wrapper.find('.video__preview');
@@ -92,6 +105,7 @@ describe('VideoCard', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
         visibility.value = true
         await flushPromises()
@@ -108,6 +122,7 @@ describe('VideoCard', () => {
                 camera,
                 index: 1,
             },
+            global: defaultGlobal,
         });
 
         const indexElement = wrapper.find('.number');
@@ -120,6 +135,7 @@ describe('VideoCard', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
         visibility.value = true;
         await flushPromises()

@@ -3,6 +3,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import VideoModal from '@/components/VideoModal.vue';
 import ArrowIcon from '@/assets/arrowRight.svg?component';
 import {mockCameras} from "@/mocks/Cameras.ts";
+import {defaultGlobal} from "@/mocks/__mockedGlobal.ts";
 
 const {createPlayer} = vi.hoisted(() => ({
     createPlayer: vi.fn().mockReturnValue({
@@ -45,6 +46,7 @@ describe('VideoModal', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         expect(wrapper.find('.video-wrap').exists()).toBe(true);
@@ -58,6 +60,7 @@ describe('VideoModal', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         await wrapper.find('.video-wrap').trigger('mousedown');
@@ -69,6 +72,7 @@ describe('VideoModal', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         await wrapper.find('.video-container').trigger('mousedown');
@@ -80,6 +84,7 @@ describe('VideoModal', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         const toggleButton = wrapper.find('.toggle-info');
@@ -97,6 +102,7 @@ describe('VideoModal', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         await wrapper.find('.video-element').trigger('canplay')
@@ -115,6 +121,7 @@ describe('VideoModal', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         const player = createPlayer();
@@ -128,6 +135,7 @@ describe('VideoModal', () => {
             props: {
                 camera,
             },
+            global: defaultGlobal,
         });
 
         const player = createPlayer();

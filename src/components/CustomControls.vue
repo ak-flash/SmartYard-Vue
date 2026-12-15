@@ -53,6 +53,10 @@ const progress = computed(() => {
   return ((currentTime.value / maxValue.value) * 100).toFixed(2);
 });
 
+const formattedTime = computed(() =>
+    dayjs(range.date).add(currentTime.value, "seconds").format("HH:mm:ss")
+);
+
 const handleSliderInput = () => {
   if (range) {
     videoElement.currentTime = Math.min(
@@ -158,7 +162,7 @@ const downloadHandler = () => {
           :class="{ visible: isDraggable }"
           :style="{ left: timeDisplayLeft }"
       >
-        {{ dayjs(range.date).add(currentTime, "seconds").format("HH:mm:ss") }}
+        {{ formattedTime }}
       </div>
     </div>
     <button v-if="downloadMode" class="button no-border" @click="downloadHandler">

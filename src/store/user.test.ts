@@ -8,7 +8,17 @@ import {useRouter} from "vue-router";
 vi.mock('@/hooks/useApi')
 vi.mock('@/store/push')
 vi.mock('vue-router')
-vi.mock('@/firebase')
+vi.mock('@/firebase', () => ({
+    deleteToken: vi.fn().mockResolvedValue(undefined),
+    getToken: vi.fn(),
+    getFirebaseApp: vi.fn(),
+}))
+vi.mock('@/store/providers', () => ({
+    useProvidersStore: () => ({
+        baseUrl: 'http://test-server',
+        init: vi.fn().mockResolvedValue(undefined),
+    }),
+}))
 
 const LOCAL_STORAGE_TOKEN_KEY = "jwt-token";
 

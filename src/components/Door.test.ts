@@ -31,6 +31,17 @@ vi.mock('@/lib/openDoor', () => ({
     default: vi.fn(),
 }))
 
+vi.mock('@/store/favorites', () => ({
+    useFavoritesStore: () => ({
+        isFavorite: vi.fn(() => false),
+        toggle: vi.fn(),
+        isFavoriteDoor: vi.fn(() => false),
+        toggleDoor: vi.fn(),
+    }),
+    doorKey: (domophoneId: number, doorId?: number) =>
+        doorId ? `${domophoneId}:${doorId}` : `${domophoneId}`,
+}))
+
 describe('Door', () => {
     const domophoneData = mockDomophones[0]
 
@@ -76,9 +87,9 @@ describe('Door', () => {
             global: defaultGlobal
         })
 
-        const button = wrapper.find('button')
+        const button = wrapper.find('.door__open')
         await button.trigger('click')
 
-        expect(openDoor).toHaveBeenCalledWith(domophoneData.domophoneId)
+        expect(openDoor).toHaveBeenCalledWith(domophoneData.domophoneId, domophoneData.doorId)
     })
 })

@@ -37,7 +37,8 @@
     "image-error": "No image"
   },
   "select": {
-    "all": "All"
+    "all": "All",
+    "search": "Search"
   },
   "settings": {
     "CMS": "Intercom enabled",
@@ -95,5 +96,35 @@
     "answer": "Answer",
     "ignore": "Ignore",
     "open": "Open"
+  },
+  "auth": {
+    "provider": {
+      "label": "Provider",
+      "placeholder": "Select a provider"
+    },
+    "phone": {
+      "label": "Phone number"
+    },
+    "code": {
+      "label": "SMS code",
+      "placeholder": "Enter the code"
+    },
+    "actions": {
+      "requestCode": "Request code",
+      "submitCode": "Sign in",
+      "continue": "Continue",
+      "goToAddresses": "Go to addresses"
+    },
+    "outgoingCallPrefix": "Call",
+    "outgoingCallSuffix": " or scan the QR code to confirm.",
+    "qr": "QR code to confirm sign-in",
+    "token": {
+      "label": "Access token",
+      "valid": "Token is valid",
+      "invalid": "Invalid token",
+      "error": "Server error"
+    },
+    "loading": "Sending…",
+    "error": "The request failed. Check your connection and try again."
   }
 }

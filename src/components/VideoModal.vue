@@ -40,17 +40,19 @@ const videoElement = ref<HTMLVideoElement | null>(null);
 const videoContainer = ref<HTMLDivElement | null>(null);
 
 const currentRange = ref<FormatedRange>();
-const styles = ref<StyleValue>();
+const containerStyles = ref<StyleValue>();
+const isLoading = ref(true);
 
 const {onDrag, videoStyles} = useZoom(videoElement)
 
 const resize = () => {
-  styles.value = player.value?.getSize();
+  containerStyles.value = player.value?.getSize();
 };
 
 const onCanPlay = () => {
   player.value?.calculateAspectRatio();
   resize();
+  isLoading.value = false;
 };
 
 const playPause = () => {
@@ -58,6 +60,7 @@ const playPause = () => {
 }
 
 watch(currentRange, () => {
+  isLoading.value = true;
   player.value?.generateStream(
       currentRange.value?.from,
       currentRange.value?.duration
@@ -78,6 +81,7 @@ const createPlayer = (cam: Camera) => {
     previewElement: previewElement.value,
     autoplay: true,
   });
+  resize();
 }
 
 const onKeydown = (event: KeyboardEvent) => {
@@ -86,6 +90,7 @@ const onKeydown = (event: KeyboardEvent) => {
 }
 
 watch(currentIndex, () => {
+  isLoading.value = true;
   player.value?.onDestroy();
   player.value = undefined;
   currentRange.value = undefined;
@@ -114,10 +119,10 @@ onUnmounted(() => {
     <div
         ref="videoContainer"
         class="video-container"
-        :style="styles"
+        :style="containerStyles"
         @mousedown.stop
     >
-      <video ref="previewElement" class="video-preview" v-on:canplay="onCanPlay"/>
+      <video ref="previewElement" class="video-preview"/>
 
       <video
           ref="videoElement"
@@ -126,6 +131,9 @@ onUnmounted(() => {
           v-on:canplay="onCanPlay"
           @click="playPause"
       />
+      <div v-if="isLoading" class="video-loader">
+        <span class="video-loader__spinner"/>
+      </div>
       <button
           v-if="hasPrev"
           class="video-nav video-nav--prev"
@@ -168,6 +176,7 @@ onUnmounted(() => {
         <div class="info__label">{{ currentCamera.name }}</div>
         <RangeSelect :camera="currentCamera" v-model:modelValue="currentRange"/>
       </div>
+      <div class="video-index">{{ currentIndex + 1 }}</div>
     </div>
   </div>
 </template>
@@ -187,7 +196,6 @@ onUnmounted(() => {
   }
 
   &-container {
-    transition: 0.3s;
     position: absolute;
     background-color: var(--color-background);
     overflow: hidden;
@@ -215,6 +223,49 @@ onUnmounted(() => {
     object-fit: cover;
     z-index: 0;
   }
+}
+
+.video-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+
+  &__spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: video-loader-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes video-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.video-index {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-size: 20px;
+  pointer-events: none;
 }
 
 .video-close {

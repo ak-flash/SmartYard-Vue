@@ -76,6 +76,10 @@ export default defineConfig(({mode}) => {
         },
         server: {
             proxy: proxy,
+        },
+        preview: {
+            host: "127.0.0.1",
+            port: 4173,
         }
     };
 });

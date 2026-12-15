@@ -2,7 +2,7 @@
 import {onMounted, ref, watch} from "vue";
 import {toCanvas} from "qrcode";
 
-const {text} = defineProps<{ text: string }>();
+const {text, label} = defineProps<{ text: string, label?: string }>();
 
 const qrCodeCanvas = ref<HTMLCanvasElement | null>(null); // Ссылка на холст QR-кода
 
@@ -20,7 +20,7 @@ watch(qrCodeCanvas, generateQRCode)
 </script>
 
 <template>
-  <canvas ref="qrCodeCanvas"></canvas>
+  <canvas ref="qrCodeCanvas" role="img" :aria-label="label"></canvas>
 </template>
 
 <style scoped lang="scss">

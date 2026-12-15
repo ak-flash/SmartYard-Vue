@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends OptionProps">
 import { onClickOutside } from "@vueuse/core";
-import { ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 
 export type OptionProps = {
   id: string | number;
@@ -11,20 +11,43 @@ const props = defineProps<{
   options: T[];
   allowUndefined?: boolean;
   undefinedText?: string;
+  searchable?: boolean;
+  id?: string;
+  ariaLabel?: string;
+  placeholder?: string;
 }>();
 
 const model = defineModel<T>();
 const dropdown = ref<HTMLElement | null>(null);
 const dropdownOpen = ref(false);
-onClickOutside(dropdown, () => (dropdownOpen.value = false));
+const searchInput = ref<HTMLInputElement | null>(null);
+const searchQuery = ref("");
+onClickOutside(dropdown, () => closeDropdown());
 
-const toggleDropdown = () => {
+const filteredOptions = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase();
+  if (!props.searchable || !query) return props.options;
+  return props.options.filter((option) =>
+    option.name.toLowerCase().includes(query)
+  );
+});
+
+const closeDropdown = () => {
+  dropdownOpen.value = false;
+  searchQuery.value = "";
+};
+
+const toggleDropdown = async () => {
   dropdownOpen.value = !dropdownOpen.value;
+  if (dropdownOpen.value && props.searchable) {
+    await nextTick();
+    searchInput.value?.focus();
+  }
 };
 
 const selectOption = (option?: T) => {
   model.value = option;
-  dropdownOpen.value = false;
+  closeDropdown();
 };
 </script>
 
@@ -34,11 +57,34 @@ const selectOption = (option?: T) => {
       @click="toggleDropdown"
       class="select-box"
       :class="{ open: dropdownOpen }"
+      :id="id"
+      role="button"
+      tabindex="0"
+      aria-haspopup="listbox"
+      :aria-expanded="dropdownOpen"
+      :aria-label="ariaLabel"
+      @keydown.enter.prevent="toggleDropdown"
+      @keydown.space.prevent="toggleDropdown"
+      @keydown.esc="closeDropdown"
     >
-      <span>{{model ? model.name : `${$t("select.all")} ${undefinedText || ""}` }}</span>
+      <span :class="{ placeholder: !model && placeholder }">{{ model ? model.name : placeholder || `${$t("select.all")} ${undefinedText || ""}` }}</span>
     </div>
     <Transition name="dropdown">
-      <div v-if="dropdownOpen" class="dropdown" ref="dropdown">
+      <div
+        v-if="dropdownOpen"
+        class="dropdown"
+        :class="{ searchable }"
+        ref="dropdown"
+        role="listbox"
+      >
+        <input
+          v-if="searchable"
+          ref="searchInput"
+          v-model="searchQuery"
+          type="text"
+          class="search"
+          :placeholder="$t('select.search')"
+        />
         <div v-if="allowUndefined" @click="selectOption()">
           <input type="radio" :id="'dropdown-option'" :value="null" />
           <label :for="'dropdown-option'"
@@ -46,7 +92,7 @@ const selectOption = (option?: T) => {
           >
         </div>
         <div
-          v-for="(option, index) in props.options"
+          v-for="(option, index) in filteredOptions"
           :key="index"
           @click="selectOption(option)"
         >
@@ -79,19 +125,29 @@ const selectOption = (option?: T) => {
   border-radius: 12px;
   padding: 12px;
   cursor: pointer;
-  transition: 0.5s;
+  transition: border-color 0.15s ease, border-radius 0.15s ease, box-shadow 0.15s ease;
   margin: 0;
   /* width: max-content; */
+
+  &:focus-visible {
+    outline: none;
+    border-color: #298bff;
+    box-shadow: 0 0 0 3px rgba(41, 139, 255, 0.3);
+  }
 
   &.open {
     border-color: #298bff;
     border-radius: 12px 12px 0 0;
     border-bottom-color: #f0f0f1;
   }
+
+  .placeholder {
+    opacity: 0.5;
+  }
 }
 
 .dropdown {
-  transition: 0.5s;
+  transition: border-color 0.15s ease;
   position: absolute;
   top: 100%;
   z-index: 10;
@@ -102,13 +158,33 @@ const selectOption = (option?: T) => {
   margin: 0;
   width: 100%;
   overflow: hidden;
+  &.searchable {
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .search {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    border: none;
+    border-bottom: 1px solid $lightGray;
+    padding: 12px;
+    outline: none;
+    font: inherit;
+    color: inherit;
+    background-color: var(--color-background);
+  }
   input {
     display: none;
   }
   label {
     display: block;
     padding: 12px;
-    transition: 0.5s;
+    transition: background-color 0.15s ease, color 0.15s ease;
     &.active {
       background-color: var(--color-accent);
       color: var(--color-text);
@@ -122,11 +198,24 @@ const selectOption = (option?: T) => {
 
 .dropdown-enter-active,
 .dropdown-leave-active {
-  transition: all 0.5s ease;
+  transition: opacity 0.15s ease;
 }
 
 .dropdown-enter-from,
 .dropdown-leave-to {
   opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-box,
+  .dropdown,
+  .dropdown label {
+    transition: none;
+  }
+
+  .dropdown-enter-active,
+  .dropdown-leave-active {
+    transition: none;
+  }
 }
 </style>

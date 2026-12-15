@@ -31,6 +31,10 @@ vi.mock('@/store/push', () => ({
 
 vi.mock('@/hooks/useApi.ts');
 
+vi.mock('@/hooks/useLocale', () => ({
+    default: () => ({ t: (text: string) => text }),
+}));
+
 
 describe('CustomControls', () => {
     let videoElementMock: HTMLVideoElement

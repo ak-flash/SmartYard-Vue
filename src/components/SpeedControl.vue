@@ -38,8 +38,8 @@ watch(speed, () => {
 <style scoped lang="scss">
 .settings {
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: 12px;
+  right: 60px;
   width: 50px;
   text-align: center;
   background-color: var(--color-background);

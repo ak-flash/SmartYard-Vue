@@ -32,6 +32,12 @@ vi.mock('@/store/user', () => ({
 vi.mock('@/store/push', () => ({
     usePushStore: () => mockPushStore
 }))
+
+vi.mock('@/store/providers', () => ({
+    useProvidersStore: () => ({
+        baseUrl: 'http://server'
+    })
+}))
 vi.mock('axios')
 
 describe('useApi', () => {

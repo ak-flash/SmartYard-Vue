@@ -1,13 +1,15 @@
 {
   "name": "smartyard-web",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "license": "GPL-3",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc && vite build",
-    "preview": "vite preview",
+    "preview": "vite build && vite preview",
+    "preview:fast": "vite preview",
+    "preview:watch": "concurrently \"vite build --watch\" \"vite preview\"",
     "test": "vitest --ui",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
@@ -50,6 +52,7 @@
     "@vitejs/plugin-vue": "^5.0.4",
     "@vitest/ui": "^1.4.0",
     "@vue/test-utils": "^2.4.5",
+    "concurrently": "^10.1.0",
     "happy-dom": "^14.3.1",
     "storybook": "^8.0.5",
     "storybook-addon-mock": "^4.3.0",

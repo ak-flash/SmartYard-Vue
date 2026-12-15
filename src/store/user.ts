@@ -2,6 +2,8 @@ import { getCurrentInstance, onMounted, ref } from "vue";
 import { Client } from "@/types/user";
 import { defineStore } from "pinia";
 import useApi from "@/hooks/useApi";
+import { useProvidersStore } from "@/store/providers";
+import { isProviderSelectionEnabled } from "@/lib/const";
 import { useRouter } from "vue-router";
 import { deleteToken } from "@/firebase";
 
@@ -9,6 +11,7 @@ const LOCAL_STORAGE_TOKEN_KEY = "jwt-token";
 
 export const useUserStore = defineStore("user", () => {
     const { get, request } = useApi();
+    const providersStore = useProvidersStore();
     const router = useRouter();
     const isLoaded = ref(false);
     const isAuth = ref(false);
@@ -22,8 +25,19 @@ export const useUserStore = defineStore("user", () => {
 
     const load = async () => {
 
+        // Ждём загрузки списка провайдеров и выбора сервера по умолчанию
+        if (isProviderSelectionEnabled)
+            await providersStore.init();
+
         if (!token.value) {
             isLoaded.value = true
+            return;
+        }
+
+        // Без выбранного провайдера отправлять запросы некуда
+        if (isProviderSelectionEnabled && !providersStore.baseUrl) {
+            isLoaded.value = true
+            isAuth.value = false
             return;
         }
 

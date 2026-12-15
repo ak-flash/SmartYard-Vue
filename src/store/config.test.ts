@@ -8,6 +8,17 @@ import __mockedStore from "@/mocks/__mockedStore.ts";
 
 vi.mock('@/hooks/useApi');
 vi.mock('vue-router')
+vi.mock('@/store/providers', () => ({
+    useProvidersStore: () => ({
+        baseUrl: 'http://test-server',
+        init: vi.fn().mockResolvedValue(undefined),
+    }),
+}))
+vi.mock('@/firebase', () => ({
+    deleteToken: vi.fn().mockResolvedValue(undefined),
+    getToken: vi.fn(),
+    getFirebaseApp: vi.fn(),
+}))
 
 describe('config store', () => {
 

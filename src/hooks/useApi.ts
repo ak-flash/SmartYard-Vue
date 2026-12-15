@@ -2,17 +2,18 @@ import axios, {AxiosError} from "axios";
 import {computed} from "vue";
 import {useUserStore} from "@/store/user";
 import {usePushStore} from "@/store/push";
-import {SERVER_URL} from "@/lib/const";
+import {useProvidersStore} from "@/store/providers";
 
 
 const useApi = () => {
     const userStore = useUserStore();
     const push = usePushStore()
+    const providersStore = useProvidersStore();
 
     // Создание экземпляра axios с предустановленными параметрами
     const axiosInstance = computed(() =>
         axios.create({
-            baseURL: SERVER_URL,
+            baseURL: providersStore.baseUrl,
             headers: {
                 Authorization: `Bearer ${userStore.token}`,
                 "Content-Type": "application/json",
