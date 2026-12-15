@@ -109,7 +109,7 @@ onUnmounted(dismount)
     <button
         class="video__favorite"
         :class="{ 'is-favorite': favorites.isFavorite(camera.id) }"
-        :title="$t('favorites.toggle')"
+        :title="favorites.isFavorite(camera.id) ? $t('favorites.remove') : $t('favorites.toggle')"
         @click.stop="favorites.toggle(camera.id)"
     >
       <svg viewBox="0 0 24 24" width="20" height="20">

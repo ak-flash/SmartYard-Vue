@@ -42,10 +42,33 @@ export default defineConfig(({mode}) => {
                     type: "module",
                 },
             }),
-            svgLoader(),
+            svgLoader({
+                svgoConfig: {
+                    plugins: [
+                        {
+                            name: "preset-default",
+                            params: { overrides: { removeViewBox: false } },
+                        },
+                    ],
+                },
+            }),
             // basicSsl()
         ],
         base: BASE_PATH,
+        build: {
+            rollupOptions: {
+                output: {
+                    // Выносим тяжёлые библиотеки в отдельные вендор-чанки,
+                    // чтобы они не попадали в стартовый бандл и лучше кешировались.
+                    manualChunks(id) {
+                        if (!id.includes("node_modules")) return;
+                        if (id.includes("hls.js")) return "vendor-hls";
+                        if (id.includes("/leaflet/") || id.includes("vue-leaflet")) return "vendor-leaflet";
+                        if (id.includes("firebase")) return "vendor-firebase";
+                    },
+                },
+            },
+        },
         resolve: {
             alias: [
                 {find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url))}

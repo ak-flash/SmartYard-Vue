@@ -48,7 +48,9 @@ const isEmpty = computed(() => !cameras.value.length && !doors.value.length);
     </template>
     <template v-if="cameras.length">
       <div class="favorites__title">{{ $t("favorites.cameras") }}</div>
-      <CamerasList :cameras="cameras" navigable/>
+      <div class="favorites__cameras">
+        <CamerasList :cameras="cameras" navigable/>
+      </div>
     </template>
   </template>
 </template>
@@ -72,7 +74,7 @@ const isEmpty = computed(() => !cameras.value.length && !doors.value.length);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: $size;
-  padding: 0 0 $size * 2;
+  padding: 16px 0 $size * 2;
 
   @media (max-width: 1024px) {
     grid-template-columns: repeat(2, 1fr);
@@ -81,5 +83,10 @@ const isEmpty = computed(() => !cameras.value.length && !doors.value.length);
   @media (max-width: 480px) {
     grid-template-columns: repeat(1, 1fr);
   }
+}
+
+.favorites__cameras :deep(.cameras__list) {
+  padding-left: 0;
+  padding-right: 0;
 }
 </style>

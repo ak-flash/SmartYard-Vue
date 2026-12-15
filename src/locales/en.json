@@ -6,6 +6,7 @@
   },
   "favorites": {
     "toggle": "Add to favorites",
+    "remove": "Remove from favorites",
     "doors": "Doors",
     "cameras": "Cameras",
     "prev": "Previous camera",

@@ -33,7 +33,7 @@ const handlerOpen = () => {
     <button
         class="door__favorite"
         :class="{ 'is-favorite': favorites.isFavoriteDoor(key) }"
-        :title="$t('favorites.toggle')"
+        :title="favorites.isFavoriteDoor(key) ? $t('favorites.remove') : $t('favorites.toggle')"
         @click="favorites.toggleDoor(key)"
     >
       <svg viewBox="0 0 24 24" width="20" height="20">
@@ -53,7 +53,9 @@ const handlerOpen = () => {
   position: relative;
   display: grid;
   grid-template-areas: "icon label" "button button";
-  gap: 24px;
+  grid-template-columns: auto 1fr;
+  row-gap: 24px;
+  column-gap: 12px;
   border: solid 1px #f0f0f1;
   border-radius: 12px;
   padding: 24px;
@@ -90,6 +92,9 @@ const handlerOpen = () => {
 
 .icon {
   fill: var(--color-text);
+  width: 26px;
+  height: 26px;
+  display: block;
 }
 
 .door__favorite {
@@ -106,7 +111,7 @@ const handlerOpen = () => {
   border: 0;
   border-radius: 50%;
   cursor: pointer;
-  background: var(--color-second-background, #f0f0f1);
+  background: transparent;
   transition: background 0.2s;
 
   svg {
@@ -120,5 +125,9 @@ const handlerOpen = () => {
     fill: #ffd400;
     stroke: #ffd400;
   }
+}
+
+.door:hover .door__favorite {
+  background: var(--color-second-background, #f0f0f1);
 }
 </style>

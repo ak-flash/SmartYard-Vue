@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {LIcon, LMap, LMarker, LTileLayer} from "@vue-leaflet/vue-leaflet";
+import "@/lib/leafletGlobal";
 import {LMarkerClusterGroup} from 'vue-leaflet-markercluster'
 import {LatLngBoundsExpression, Map, Point, PointExpression} from "leaflet";
 import {StyleValue, ref} from "vue";
