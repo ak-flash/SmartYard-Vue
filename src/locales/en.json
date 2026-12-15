@@ -4,6 +4,15 @@
     "video_in_progress": "Video in progress",
     "video_in_progress_description": "As soon as the process is over, you will receive a message in the chat. Depending on the length of the video, the download process can take anywhere from a few minutes to several hours."
   },
+  "favorites": {
+    "toggle": "Add to favorites",
+    "doors": "Doors",
+    "cameras": "Cameras",
+    "prev": "Previous camera",
+    "next": "Next camera",
+    "close": "Close",
+    "empty": "Nothing added yet. Click the star on a camera or door to add it here."
+  },
   "addresses": {
     "cameras": "Cameras",
     "events": "Events",
@@ -63,6 +72,7 @@
     "AddressesList": "Addresses",
     "Settings": "Settings",
     "CityCameras": "Cameras",
+    "Favorites": "Favorites",
     "Chat": "Notifications",
     "Auth": ""
   },

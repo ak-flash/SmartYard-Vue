@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {Player, PlayerFactory} from "@/lib/player";
-import {onMounted, onUnmounted, ref, StyleValue, watch} from "vue";
+import {onMounted, onUnmounted, ref, StyleValue, watch, computed} from "vue";
 import ArrowIcon from "@/assets/arrowRight.svg?component";
+import CloseIcon from "@/assets/close.svg?component";
 import useZoom from "@/hooks/useZoom";
 import {Camera, FormatedRange} from "@/types/camera";
 import CustomControls from "@/components/CustomControls.vue";
@@ -10,11 +11,26 @@ import SpeedControl from "@/components/SpeedControl.vue";
 
 const props = defineProps<{
   camera: Camera;
+  cameras?: Camera[];
+  initialIndex?: number;
   _player?: Player;
   styles?: StyleValue
 }>();
-const {camera} = props;
 const emit = defineEmits(["onClose"]);
+
+const currentIndex = ref(props.initialIndex ?? 0);
+const currentCamera = computed<Camera>(() =>
+    props.cameras?.length ? props.cameras[currentIndex.value] : props.camera
+);
+const hasPrev = computed(() => !!props.cameras?.length && currentIndex.value > 0);
+const hasNext = computed(() => !!props.cameras?.length && currentIndex.value < props.cameras.length - 1);
+
+const prev = () => {
+  if (hasPrev.value) currentIndex.value -= 1;
+};
+const next = () => {
+  if (hasNext.value) currentIndex.value += 1;
+};
 
 // реактивные переменные
 const player = ref<Player>();
@@ -50,23 +66,39 @@ watch(currentRange, () => {
   isOpenInfo.value = false
 });
 
+const createPlayer = (cam: Camera) => {
+  if (!videoElement.value)
+    return
+  const _camera = {...cam}
+  if (!_camera.serverType)
+    _camera['serverType'] = 'flussonic'
+  player.value = PlayerFactory.createPlayer({
+    camera: _camera,
+    videoElement: videoElement.value,
+    previewElement: previewElement.value,
+    autoplay: true,
+  });
+}
+
+const onKeydown = (event: KeyboardEvent) => {
+  if (event.key === "ArrowLeft") prev();
+  if (event.key === "ArrowRight") next();
+}
+
+watch(currentIndex, () => {
+  player.value?.onDestroy();
+  player.value = undefined;
+  currentRange.value = undefined;
+  createPlayer(currentCamera.value);
+});
+
 onMounted(() => {
   document.body.classList.add("scroll-block");
 
   if (videoElement.value) {
-    const _camera = {...camera}
-    if (!_camera.serverType)
-      _camera['serverType'] = 'flussonic'
-    player.value = PlayerFactory.createPlayer({
-      camera: _camera,
-      videoElement:
-      videoElement.value,
-      previewElement:
-      previewElement.value,
-      autoplay:
-          true,
-    });
+    createPlayer(currentCamera.value);
     window.addEventListener("resize", resize);
+    window.addEventListener("keydown", onKeydown);
   }
 
 });
@@ -74,6 +106,7 @@ onUnmounted(() => {
   player.value?.onDestroy();
   document.body.classList.remove("scroll-block");
   window.removeEventListener("resize", resize);
+  window.removeEventListener("keydown", onKeydown);
 });
 </script>
 <template>
@@ -93,12 +126,38 @@ onUnmounted(() => {
           v-on:canplay="onCanPlay"
           @click="playPause"
       />
+      <button
+          v-if="hasPrev"
+          class="video-nav video-nav--prev"
+          :title="$t('favorites.prev')"
+          @mousedown.stop
+          @click="prev"
+      >
+        <ArrowIcon class="video-nav__icon video-nav__icon--prev"/>
+      </button>
+      <button
+          v-if="hasNext"
+          class="video-nav video-nav--next"
+          :title="$t('favorites.next')"
+          @mousedown.stop
+          @click="next"
+      >
+        <ArrowIcon class="video-nav__icon"/>
+      </button>
+      <button
+          class="video-close"
+          :title="$t('favorites.close')"
+          @mousedown.stop
+          @click="emit('onClose')"
+      >
+        <CloseIcon/>
+      </button>
       <CustomControls
           v-if="videoElement && currentRange"
           :player="player"
           :videoElement="videoElement"
           :range="currentRange"
-          :camera="camera"
+          :camera="currentCamera"
           @pause="playPause"
       />
       <SpeedControl v-if="videoElement" :videoElement="videoElement"/>
@@ -106,8 +165,8 @@ onUnmounted(() => {
         <button class="toggle-info" @click="isOpenInfo = !isOpenInfo">
           <ArrowIcon/>
         </button>
-        <div class="info__label">{{ camera.name }}</div>
-        <RangeSelect :camera="camera" v-model:modelValue="currentRange"/>
+        <div class="info__label">{{ currentCamera.name }}</div>
+        <RangeSelect :camera="currentCamera" v-model:modelValue="currentRange"/>
       </div>
     </div>
   </div>
@@ -158,6 +217,82 @@ onUnmounted(() => {
   }
 }
 
+.video-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.45);
+  transition: background 0.2s;
+
+  :deep(svg) {
+    display: block;
+    width: 12px;
+    height: 12px;
+  }
+
+  :deep(path) {
+    fill: #ffffff;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+}
+
+.video-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.45);
+  transition: background 0.2s;
+
+  :deep(svg) {
+    display: block;
+    width: 8px;
+    height: 13px;
+  }
+
+  :deep(path) {
+    fill: #ffffff;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  &--prev {
+    left: 12px;
+  }
+
+  &--next {
+    right: 12px;
+  }
+
+  :deep(.video-nav__icon--prev) {
+    transform: scaleX(-1);
+  }
+}
+
 .toggle-info {
   background-color: var(--color-background);
   border: 0;
@@ -166,7 +301,7 @@ onUnmounted(() => {
   border-radius: 6px 0 0 6px;
   position: absolute;
   right: 100%;
-  top: 50%;
+  top: 25%;
   cursor: pointer;
 
   svg {

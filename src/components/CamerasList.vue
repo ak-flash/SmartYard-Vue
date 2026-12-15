@@ -4,7 +4,7 @@ import {useConfigStore} from "@/store/config.ts";
 import {computed} from "vue";
 import Video from "@/components/VideoCard.vue";
 
-const {cameras} = defineProps<{ cameras: Camera[] }>()
+const {cameras, navigable} = defineProps<{ cameras: Camera[]; navigable?: boolean }>()
 const {config} = useConfigStore();
 
 const columns = computed<number>(() => config["columnsCount"] || 4);
@@ -16,6 +16,8 @@ const columns = computed<number>(() => config["columnsCount"] || 4);
         :key="camera.id"
         :camera="camera"
         :index="cameras.indexOf(camera) + 1"
+        :cameras="cameras"
+        :navigable="navigable"
     />
   </div>
 </template>

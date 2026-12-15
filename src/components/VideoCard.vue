@@ -5,9 +5,16 @@ import {Camera} from "@/types/camera";
 import VideoModal from "@/components/VideoModal.vue";
 import {Player, PlayerFactory} from "@/lib/player";
 import {useElementVisibility} from "@vueuse/core";
+import {useFavoritesStore} from "@/store/favorites";
 
-const {camera, index} = defineProps<{ camera: Camera; index?: number }>();
+const {camera, index} = defineProps<{
+  camera: Camera;
+  index?: number;
+  cameras?: Camera[];
+  navigable?: boolean;
+}>();
 const {config} = useConfigStore();
+const favorites = useFavoritesStore();
 const player = ref<Player>();
 const previewContainer = ref<HTMLVideoElement>();
 const previewElement = ref<HTMLVideoElement>();
@@ -99,7 +106,25 @@ onUnmounted(dismount)
     />
     <div v-if="index" class="number">{{ index }}</div>
 
-    <VideoModal v-if="isOpen" :camera="camera" @on-close="closeHandler" :styles="styles"/>
+    <button
+        class="video__favorite"
+        :class="{ 'is-favorite': favorites.isFavorite(camera.id) }"
+        :title="$t('favorites.toggle')"
+        @click.stop="favorites.toggle(camera.id)"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20">
+        <path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.9l-5.81 3.05L7.3 14.5 2.6 9.92l6.5-.95z"/>
+      </svg>
+    </button>
+
+    <VideoModal
+        v-if="isOpen"
+        :camera="camera"
+        :cameras="navigable ? cameras : undefined"
+        :initial-index="index ? index - 1 : 0"
+        @on-close="closeHandler"
+        :styles="styles"
+    />
   </div>
 </template>
 
@@ -151,5 +176,39 @@ onUnmounted(dismount)
   height: 36px;
   border-radius: 50%;
   z-index: 3;
+}
+
+.video__favorite {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.45);
+  transition: background 0.2s;
+
+  svg {
+    fill: transparent;
+    stroke: #ffffff;
+    stroke-width: 2;
+    transition: fill 0.2s, stroke 0.2s;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.65);
+  }
+
+  &.is-favorite svg {
+    fill: #ffd400;
+    stroke: #ffd400;
+  }
 }
 </style>

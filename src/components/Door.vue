@@ -5,8 +5,12 @@ import barrierIcon from "@/assets/barrier.svg?component";
 import entranceIcon from "@/assets/entrance.svg?component";
 import gateIcon from "@/assets/gate.svg?component";
 import { Domophone } from "@/types/domophone";
+import { doorKey, useFavoritesStore } from "@/store/favorites";
 
 const props = defineProps<{ data: Domophone }>();
+
+const favorites = useFavoritesStore();
+const key = computed(() => doorKey(props.data.domophoneId, props.data.doorId));
 
 const iconMap: Record<Domophone["icon"], FunctionalComponent> = {
   entrance: entranceIcon,
@@ -26,16 +30,27 @@ const handlerOpen = () => {
 
 <template>
   <div class="door">
+    <button
+        class="door__favorite"
+        :class="{ 'is-favorite': favorites.isFavoriteDoor(key) }"
+        :title="$t('favorites.toggle')"
+        @click="favorites.toggleDoor(key)"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20">
+        <path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.9l-5.81 3.05L7.3 14.5 2.6 9.92l6.5-.95z"/>
+      </svg>
+    </button>
     <div class="door__icon">
       <Icon class="icon" />
     </div>
     <div class="door__label">{{ props.data.name }}</div>
-    <button @click="handlerOpen">{{ $t("addresses.open") }}</button>
+    <button class="door__open" @click="handlerOpen">{{ $t("addresses.open") }}</button>
   </div>
 </template>
 
 <style scoped lang="scss">
 .door {
+  position: relative;
   display: grid;
   grid-template-areas: "icon label" "button button";
   gap: 24px;
@@ -50,9 +65,10 @@ const handlerOpen = () => {
   &__label {
     grid-area: label;
     font-size: 18px;
+    text-align: left;
   }
 
-  button {
+  &__open {
     grid-area: button;
     width: 100%;
     font-size: 14px;
@@ -74,5 +90,35 @@ const handlerOpen = () => {
 
 .icon {
   fill: var(--color-text);
+}
+
+.door__favorite {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: var(--color-second-background, #f0f0f1);
+  transition: background 0.2s;
+
+  svg {
+    fill: transparent;
+    stroke: var(--color-text);
+    stroke-width: 2;
+    transition: fill 0.2s, stroke 0.2s;
+  }
+
+  &.is-favorite svg {
+    fill: #ffd400;
+    stroke: #ffd400;
+  }
 }
 </style>

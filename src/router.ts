@@ -33,6 +33,11 @@ export const routes: RouteRecordRaw[] = [
         props: () => ({overview: true}),
     },
     {
+        path: `/favorites`,
+        name: "Favorites",
+        component: () => import("@/views/Favorites.vue"),
+    },
+    {
         path: `/cameras/all`,
         component: () => import("@/views/Cameras.vue"),
     },
