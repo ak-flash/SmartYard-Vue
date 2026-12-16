@@ -2,7 +2,11 @@
 import {Camera} from "@/types/camera.ts";
 import Video from "@/components/VideoCard.vue";
 
-const {cameras, navigable} = defineProps<{ cameras: Camera[]; navigable?: boolean }>()
+const {cameras, navigable, showNames} = defineProps<{
+  cameras: Camera[];
+  navigable?: boolean;
+  showNames?: boolean;
+}>()
 </script>
 <template>
   <div class="cameras__list">
@@ -13,6 +17,7 @@ const {cameras, navigable} = defineProps<{ cameras: Camera[]; navigable?: boolea
         :index="cameras.indexOf(camera) + 1"
         :cameras="cameras"
         :navigable="navigable"
+        :show-name="showNames"
     />
   </div>
 </template>

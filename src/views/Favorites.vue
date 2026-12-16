@@ -56,7 +56,7 @@ const isEmpty = computed(() => !cameras.value.length && !doors.value.length);
     <template v-if="cameras.length">
       <div class="favorites__title">{{ $t("favorites.cameras") }}</div>
       <div class="favorites__cameras">
-        <CamerasList :cameras="cameras" navigable/>
+        <CamerasList :cameras="cameras" navigable show-names/>
       </div>
     </template>
   </template>

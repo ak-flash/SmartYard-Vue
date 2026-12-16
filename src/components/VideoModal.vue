@@ -185,7 +185,10 @@ onUnmounted(() => {
         <div class="info__label">{{ currentCamera.name }}</div>
         <RangeSelect :camera="currentCamera" v-model:modelValue="currentRange"/>
       </div>
-      <div class="video-index">{{ currentIndex + 1 }}</div>
+      <div class="video-index">
+        <span class="video-index__number">{{ currentIndex + 1 }}</span>
+        <span v-if="currentCamera.name" class="video-index__name">{{ currentCamera.name }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -265,16 +268,28 @@ onUnmounted(() => {
   left: 12px;
   z-index: 20;
   min-width: 40px;
-  height: 40px;
-  padding: 0 8px;
+  max-width: calc(100% - 80px);
+  padding: 8px 12px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 12px;
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.75);
   color: #ffffff;
   font-size: 20px;
   pointer-events: none;
+
+  &__number {
+    flex: none;
+  }
+
+  &__name {
+    font-size: 15px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .video-close {
@@ -418,8 +433,13 @@ onUnmounted(() => {
     left: 8px;
     min-width: 28px;
     height: 28px;
-    padding: 0 6px;
+    padding: 0 8px;
+    gap: 8px;
     font-size: 14px;
+
+    &__name {
+      font-size: 12px;
+    }
   }
 
   .video-close {

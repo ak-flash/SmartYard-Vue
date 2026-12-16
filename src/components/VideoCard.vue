@@ -7,11 +7,12 @@ import {Player, PlayerFactory} from "@/lib/player";
 import {useElementVisibility} from "@vueuse/core";
 import {useFavoritesStore} from "@/store/favorites";
 
-const {camera, index} = defineProps<{
+const {camera, index, showName} = defineProps<{
   camera: Camera;
   index?: number;
   cameras?: Camera[];
   navigable?: boolean;
+  showName?: boolean;
 }>();
 const {config} = useConfigStore();
 const favorites = useFavoritesStore();
@@ -104,7 +105,7 @@ onUnmounted(dismount)
         v-on:error="errorHandler"
 
     />
-    <div v-if="index" class="number">{{ index }}</div>
+    <div v-if="index && !showName" class="number">{{ index }}</div>
 
     <button
         class="video__favorite"
@@ -116,6 +117,8 @@ onUnmounted(dismount)
         <path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.9l-5.81 3.05L7.3 14.5 2.6 9.92l6.5-.95z"/>
       </svg>
     </button>
+
+    <div v-if="showName && camera.name" class="video__name" :title="camera.name">{{ camera.name }}</div>
 
     <VideoModal
         v-if="isOpen"
@@ -210,5 +213,21 @@ onUnmounted(dismount)
     fill: #ffd400;
     stroke: #ffd400;
   }
+}
+
+.video__name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>
