@@ -12,6 +12,11 @@ import TestWrapper from "@/mocks/TestWrapper.ts";
 vi.mock('@/components/Cameras.vue')
 vi.mock('@/components/Door.vue')
 vi.mock('@/components/Events.vue')
+vi.mock('@/store/config', () => ({
+    useConfigStore: vi.fn(() => ({
+        config: {columnsCount: 2}
+    }))
+}))
 
 describe("Address", () => {
     let building: Building;

@@ -7,11 +7,18 @@ import {doorKey, useFavoritesStore} from "@/store/favorites";
 import {useAddressesStore} from "@/store/addresses";
 import CamerasList from "@/components/CamerasList.vue";
 import Door from "@/components/Door.vue";
+import {useConfigStore} from "@/store/config";
 
 const {get} = useApi();
 const favorites = useFavoritesStore();
 const addressesStore = useAddressesStore();
+const configStore = useConfigStore();
 const allCameras = ref<Camera[]>([]);
+
+const mobileColumns = computed(() => {
+  const count = Number(configStore.config?.columnsCount);
+  return count >= 1 && count <= 4 ? count : 1;
+});
 
 onMounted(() => {
   addressesStore.load();
@@ -91,7 +98,7 @@ const isEmpty = computed(() => !cameras.value.length && !doors.value.length);
   }
 
   @media (max-width: 480px) {
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: repeat(v-bind(mobileColumns), 1fr);
     padding: 8px 8px $size;
   }
 }

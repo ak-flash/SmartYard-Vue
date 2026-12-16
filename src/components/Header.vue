@@ -49,8 +49,10 @@ watch(currentRoute, () => {
         <Transition name="fade">
           <GoBack v-if="isFirst" class="header__back" @click="back"/>
         </Transition>
+        <div class="header__app-name">
+          <img src="/icon.png" :alt="appName" />
+        </div>
         <div class="header__label">
-          {{ appName }}
           {{ currentRoute && getRouteName(currentRoute) }}
         </div>
         <div v-if="!alwaysMenu" class="nav">
@@ -91,7 +93,28 @@ header {
   align-items: center;
 
   @media (max-width: 480px) {
-    grid-template-columns: 0 1fr auto;
+    grid-template-areas: "app label menu";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.header__app-name {
+  display: none;
+  grid-area: app;
+  color: #fff;
+  font-weight: 700;
+
+  @media (max-width: 480px) {
+    display: block;
+    padding: 8px 0;
+
+    img {
+      display: block;
+      width: 32px;
+      height: 32px;
+      border-radius: 32px;
+      background: #fff;
+    }
   }
 }
 
@@ -103,9 +126,8 @@ header {
   text-align: center;
   padding: var(--header-padding) 0;
   @media (max-width: 480px) {
-    font-size: 18px;
-    padding: 12px 0;
-    white-space: nowrap;
+    font-size: 14px;
+    padding: 12px 8px;
   }
 }
 

@@ -49,6 +49,7 @@ export interface Settings {
 export interface Names {
   name: string;
   patronymic?: string;
+  phone?: string;
 }
 
 export interface Notifications {

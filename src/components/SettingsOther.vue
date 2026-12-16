@@ -10,9 +10,10 @@ import {useUserStore} from "@/store/user.ts";
 const {availableLocales, locale, changeLocale, t} = useLocale();
 const configStore = useConfigStore();
 const {logout} = useUserStore();
-const {config, updateConfig} = configStore;
+const config = computed(() => configStore.config || {});
+const {updateConfig} = configStore;
 
-const watchmanMode = ref(config.watchmanMode);
+const watchmanMode = ref(config.value.watchmanMode);
 const columnsOptions = [1, 2, 3, 4];
 const themeOptions = ["auto", "light", "dark"];
 const startPageOptions = ["AddressesList", "CityCameras", "Favorites", "Chat"];
@@ -43,10 +44,10 @@ const updateStartPage = (option: { id: string; name: string }) => {
 };
 
 const columnsCount = computed(() => {
-  return config.columnsCount
+  return config.value.columnsCount
       ? {
-        id: config.columnsCount,
-        name: config.columnsCount.toString(),
+        id: config.value.columnsCount,
+        name: config.value.columnsCount.toString(),
       }
       : undefined;
 });
@@ -84,7 +85,7 @@ const localeHandler = (option: { id: string; name: string }) => {
               name: $t(`themes.${theme}`),
             }))
           "
-            :modelValue="themeToOption(configStore.config['theme'])"
+            :modelValue="themeToOption(config['theme'] || 'auto')"
             @update:modelValue="updateTheme"
         />
       </div>
@@ -103,7 +104,7 @@ const localeHandler = (option: { id: string; name: string }) => {
           justify="space-between"
       />
       <Switch
-          v-model:modelValue="config['alwaysMenu']"
+          :modelValue="config['alwaysMenu']"
           @update:modelValue="updateAlwaysMenu"
           :label="$t('settings.always_menu')"
           justify="space-between"
@@ -117,7 +118,7 @@ const localeHandler = (option: { id: string; name: string }) => {
               name: count.toString(),
             }))
           "
-            v-model:modelValue="columnsCount"
+            :modelValue="columnsCount"
             @update:modelValue="updateColumnCount"
             justify="space-between"
         />

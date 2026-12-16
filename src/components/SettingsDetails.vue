@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import {ref} from "vue";
+import {computed, ref} from "vue";
+import {storeToRefs} from "pinia";
 import Button from "@/components/Button.vue";
 import {useConfigStore} from "@/store/config.ts";
 
-const {names, sendName} = useConfigStore();
+const configStore = useConfigStore();
+const {names} = storeToRefs(configStore);
+const {sendName} = configStore;
 
 const isProcessed = ref(false);
-const name = ref<string>(names.name);
-const patronymic = ref<string>(names.patronymic || "");
+const name = ref<string>(names.value.name);
+const patronymic = ref<string>(names.value.patronymic || "");
+const phone = computed(() => names.value.phone || "");
 
 const updateNames = async () => {
   isProcessed.value = true;
@@ -26,7 +30,7 @@ const updateNames = async () => {
           :placeholder="$t('settings.patronymic')"
           v-model="patronymic"
       />
-      <input type="text" :placeholder="$t('settings.phone')" disabled/>
+      <input type="text" :value="phone" :placeholder="$t('settings.phone')" disabled/>
       <Button variant="primary" @click="updateNames" :disabled="isProcessed">{{
           $t("settings.save")
         }}
