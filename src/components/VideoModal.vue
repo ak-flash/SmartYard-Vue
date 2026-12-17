@@ -42,11 +42,35 @@ const videoContainer = ref<HTMLDivElement | null>(null);
 const currentRange = ref<FormatedRange>();
 const containerStyles = ref<StyleValue>();
 const isLoading = ref(true);
+const isFullscreen = ref(false);
 
 const {onDrag, videoStyles} = useZoom(videoElement)
 
 const resize = () => {
+  if (isFullscreen.value) return;
   containerStyles.value = player.value?.getSize();
+};
+
+const onFullscreenChange = () => {
+  isFullscreen.value = !!videoContainer.value && document.fullscreenElement === videoContainer.value;
+  if (isFullscreen.value) {
+    containerStyles.value = undefined;
+  } else {
+    resize();
+  }
+};
+
+const toggleFullscreen = async () => {
+  if (!videoContainer.value) return;
+  try {
+    if (document.fullscreenElement === videoContainer.value) {
+      await document.exitFullscreen();
+    } else {
+      await videoContainer.value.requestFullscreen();
+    }
+  } catch (error: any) {
+    console.warn(error.message);
+  }
 };
 
 const onCanPlay = () => {
@@ -105,6 +129,7 @@ onMounted(() => {
     window.addEventListener("resize", resize);
     window.addEventListener("keydown", onKeydown);
   }
+  document.addEventListener("fullscreenchange", onFullscreenChange);
 
 });
 onUnmounted(() => {
@@ -112,6 +137,9 @@ onUnmounted(() => {
   document.body.classList.remove("scroll-block");
   window.removeEventListener("resize", resize);
   window.removeEventListener("keydown", onKeydown);
+  document.removeEventListener("fullscreenchange", onFullscreenChange);
+  if (document.fullscreenElement)
+    document.exitFullscreen().catch(() => {});
 });
 </script>
 <template>
@@ -189,6 +217,19 @@ onUnmounted(() => {
         <span class="video-index__number">{{ currentIndex + 1 }}</span>
         <span v-if="currentCamera.name" class="video-index__name">{{ currentCamera.name }}</span>
       </div>
+      <button
+          class="video-fullscreen"
+          :title="isFullscreen ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'"
+          @mousedown.stop
+          @click.stop="toggleFullscreen"
+      >
+        <svg v-if="!isFullscreen" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+        <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        </svg>
+      </button>
     </div>
   </div>
 </template>
@@ -235,6 +276,17 @@ onUnmounted(() => {
     object-fit: cover;
     z-index: 0;
   }
+}
+
+.video-container:fullscreen {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0;
+  background-color: #000000;
+}
+
+.video-container :deep(.custom-controls) {
+  padding-right: 64px;
 }
 
 .video-loader {
@@ -317,6 +369,32 @@ onUnmounted(() => {
 
   :deep(path) {
     fill: #ffffff;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+}
+
+.video-fullscreen {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.45);
+  transition: background 0.2s;
+
+  svg {
+    display: block;
   }
 
   &:hover {
@@ -444,6 +522,22 @@ onUnmounted(() => {
 
   .video-close {
     display: none;
+  }
+
+  .video-fullscreen {
+    bottom: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .video-container :deep(.custom-controls) {
+    padding-right: 52px;
   }
 
   .video-nav {

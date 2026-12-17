@@ -43,7 +43,7 @@ watch(speed, () => {
   width: 50px;
   text-align: center;
   background-color: var(--color-background);
-  border-radius: 12px 12px 0 0;
+  border-radius: 12px;
   opacity: 0.5;
   transition: 1s;
   z-index: 3;
@@ -55,6 +55,7 @@ watch(speed, () => {
     top: 8px;
     right: 8px;
     width: 40px;
+    border-radius: 8px;
 
     :deep(.select-box) {
       padding: 4px 6px;

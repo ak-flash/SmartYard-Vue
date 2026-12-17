@@ -18,6 +18,11 @@
     "cameras": "Cameras",
     "events": "Events",
     "open": "Open",
+    "opening": "Opening…",
+    "open-success": "Door opened",
+    "open-success-description": "Request completed successfully",
+    "open-error": "Failed to open door",
+    "open-error-description": "Check your connection and try again",
     "flat": "apt {0}",
     "settings": "Settings",
     "not-found": "home not found"
@@ -96,7 +101,8 @@
   "call": {
     "answer": "Answer",
     "ignore": "Ignore",
-    "open": "Open"
+    "open": "Open",
+    "opening": "Opening…"
   },
   "auth": {
     "provider": {

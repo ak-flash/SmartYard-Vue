@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import Modal from "@/components/Modal.vue";
-import {computed} from "vue";
+import {computed, ref} from "vue";
 import {usePushStore} from "@/store/push.ts";
 import {useProvidersStore} from "@/store/providers.ts";
 import openDoor from "@/lib/openDoor.ts";
@@ -31,6 +31,20 @@ const providersStore = useProvidersStore()
 
 const call = computed(() => push.call ? {...{}, ...push.call.data} as Call : undefined)
 const image = computed(() => call.value ? `${providersStore.baseUrl}/call/live/${call.value.hash}` : undefined)
+
+const isOpening = ref(false);
+
+const handleOpen = async () => {
+  if (!call.value?.domophoneId || isOpening.value) return;
+  isOpening.value = true;
+  try {
+    await openDoor(Number(call.value.domophoneId));
+  } catch (error) {
+    console.warn(error);
+  } finally {
+    isOpening.value = false;
+  }
+};
 </script>
 
 <template>
@@ -38,8 +52,8 @@ const image = computed(() => call.value ? `${providersStore.baseUrl}/call/live/$
     <div v-if="call" class="wrap">
       <img :src="image" alt="call" class="image"/>
       <div class="flex">
-        <Button v-if="call.domophoneId" variant="success" @click="openDoor(Number(call.domophoneId))">{{
-            $t('call.open')
+        <Button v-if="call.domophoneId" variant="success" :disabled="isOpening" @click="handleOpen">{{
+            isOpening ? $t('call.opening') : $t('call.open')
           }}
         </Button>
         <Button variant="error" @click="push.setCall">{{ $t('call.ignore') }}</Button>

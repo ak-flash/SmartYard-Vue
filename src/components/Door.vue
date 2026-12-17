@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FunctionalComponent, computed } from "vue";
+import { FunctionalComponent, computed, ref } from "vue";
 import openDoor from "@/lib/openDoor";
 import barrierIcon from "@/assets/barrier.svg?component";
 import entranceIcon from "@/assets/entrance.svg?component";
@@ -21,10 +21,18 @@ const iconMap: Record<Domophone["icon"], FunctionalComponent> = {
 
 const Icon = computed(() => iconMap[props.data.icon]);
 
-const handlerOpen = () => {
-  console.log(props.data);
-  
-  openDoor(props.data.domophoneId, props.data.doorId);
+const isOpening = ref(false);
+
+const handlerOpen = async () => {
+  if (isOpening.value) return;
+  isOpening.value = true;
+  try {
+    await openDoor(props.data.domophoneId, props.data.doorId);
+  } catch (error) {
+    console.warn(error);
+  } finally {
+    isOpening.value = false;
+  }
 };
 </script>
 
@@ -44,7 +52,9 @@ const handlerOpen = () => {
       <Icon class="icon" />
     </div>
     <div class="door__label">{{ props.data.name }}</div>
-    <button class="door__open" @click="handlerOpen">{{ $t("addresses.open") }}</button>
+    <button class="door__open" :disabled="isOpening" @click="handlerOpen">
+      {{ isOpening ? $t("addresses.opening") : $t("addresses.open") }}
+    </button>
   </div>
 </template>
 
@@ -92,9 +102,16 @@ const handlerOpen = () => {
     transition: 0.3s;
     cursor: pointer;
 
-    &:hover {
-      background-color: #298bff;
-      color: #ffffff;
+    &:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background-color: #298bff;
+        color: #ffffff;
+      }
     }
   }
 }

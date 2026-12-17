@@ -18,6 +18,11 @@
     "cameras": "Видеокамеры",
     "events": "События",
     "open": "Открыть",
+    "opening": "Открываем…",
+    "open-success": "Дверь открыта",
+    "open-success-description": "Запрос выполнен успешно",
+    "open-error": "Не удалось открыть дверь",
+    "open-error-description": "Проверьте соединение и попробуйте снова",
     "flat": "кв {0}",
     "settings": "Настройки",
     "not-found": "дом не найден"
@@ -98,7 +103,8 @@
   "call": {
     "answer": "Ответить",
     "ignore": "Игнорировать",
-    "open": "Открыть"
+    "open": "Открыть",
+    "opening": "Открываем…"
   },
   "auth": {
     "provider": {
