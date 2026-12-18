@@ -64,6 +64,7 @@ const handlerOpen = async () => {
   display: grid;
   grid-template-areas: "icon label" "button button";
   grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr auto;
   row-gap: 24px;
   column-gap: 12px;
   border: solid 1px #f0f0f1;
@@ -92,12 +93,12 @@ const handlerOpen = async () => {
   &__open {
     grid-area: button;
     width: 100%;
-    font-size: 14px;
+    font-size: 15px;
     color: #298bff;
     background-color: transparent;
     border: 1px solid #298bff;
     border-radius: 8px;
-    padding: 6px;
+    padding: 8px;
     margin-left: auto;
     transition: 0.3s;
     cursor: pointer;
